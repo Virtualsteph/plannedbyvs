@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Client Discovery Form — Planned by VS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Jost', sans-serif;
+  background: #ffffff;
+  color: #1a1a1a;
+  min-height: 100vh;
+}
+
+/* PROGRESS BAR */
+.prog-wrap {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: rgba(185,231,232,0.3);
+  z-index: 999;
+}
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b9e7e8, #c9a84c);
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+/* HEADER */
+header {
+  background: #0d0d0d;
+  position: relative;
+}
+.header-top-bar {
+  height: 4px;
+  background: linear-gradient(90deg, #b9e7e8, #c9a84c, #b9e7e8);
+}
+.header-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 52px 32px 44px;
+}
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.brand-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #b9e7e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-circle span {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0d0d0d;
+}
+.brand-name-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.05em;
+}
+.brand-name-text span {
+  color: #b9e7e8;
+}
+.header-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+.header-title em {
+  color: #b9e7e8;
+  font-style: normal;
+}
+.header-desc {
+  font-size: 14px;
+  line-height: 1.8;
+  color: rgba(255,255,255,0.5);
+  max-width: 560px;
+  font-weight: 300;
+}
+.header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.pill {
+  padding: 8px 18px;
+  border: 1px solid rgba(185,231,232,0.25);
+  border-radius: 40px;
+  font-size: 11px;
+  color: #b9e7e8;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+
+/* STEP NAV */
+.step-nav {
+  background: #ffffff;
+  border-bottom: 2px solid #f0f0f0;
+  position: sticky;
+  top: 4px;
+  z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+}
+.step-nav-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 4px;
+}
+.step-nav-inner::-webkit-scrollbar { display: none; }
+.step-btn {
+  flex-shrink: 0;
+  padding: 15px 18px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  position: relative;
+  top: 2px;
+  cursor: pointer;
+  font-family: 'Jost', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #aaaaaa;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+.step-btn:hover { color: #1a1a1a; }
+.step-btn.active { color: #0d0d0d; border-bottom-color: #b9e7e8; }
+.step-btn.done { color: #c9a84c; }
+.s-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #f2f2f2;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  color: #aaaaaa;
+  flex-shrink: 0;
+}
+.step-btn.active .s-num { background: #b9e7e8; color: #0d0d0d; }
+.step-btn.done .s-num { background: #fdf4e3; color: #c9a84c; }
+
+/* FORM BODY */
+.form-body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 32px 80px;
+}
+
+/* SECTION */
+.form-sec {
+  display: none;
+  animation: rise 0.35s ease forwards;
+}
+.form-sec.active { display: block; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sec-head {
+  padding: 44px 0 28px;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 36px;
+}
+.sec-tag {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #b9e7e8;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-tag::before {
+  content: '';
+  width: 24px;
+  height: 2px;
+  background: #b9e7e8;
+  display: inline-block;
+}
+.sec-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #0d0d0d;
+  margin-bottom: 8px;
+}
+.sec-desc {
+  font-size: 13.5px;
+  color: #888888;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* FIELDS */
+.field { margin-bottom: 28px; }
+.field.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.field.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+label.lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+label.lbl .req { color: #b9e7e8; }
+label.lbl .note {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #aaaaaa;
+  margin-top: 3px;
+}
+
+input[type=text], input[type=email], input[type=tel], input[type=date], textarea, select {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid #e8e8e8;
+  background: #fafafa;
+  border-radius: 3px;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  color: #1a1a1a;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: #b9e7e8;
+  box-shadow: 0 0 0 3px rgba(185,231,232,0.15);
+  background: #ffffff;
+}
+textarea { resize: vertical; min-height: 96px; line-height: 1.6; }
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b9e7e8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+/* OPTION TILES */
+.tile-grid { display: grid; gap: 10px; }
+.tile-grid.col2 { grid-template-columns: 1fr 1fr; }
+.tile-grid.col3 { grid-template-columns: 1fr 1fr 1fr; }
+.tile-grid.col1 { grid-template-columns: 1fr; }
+
+.tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 3px;
+  background: #fafafa;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.tile:hover { border-color: #b9e7e8; background: rgba(185,231,232,0.06); }
+.tile.on { border-color: #b9e7e8; background: rgba(185,231,232,0.1); }
+.tile input { display: none; }
+.tick {
+  width: 18px; height: 18px;
+  border: 1.5px solid #dedede;
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  background: #ffffff;
+  transition: all 0.18s;
+}
+.tile.on .tick { background: #b9e7e8; border-color: #b9e7e8; }
+.tick::after {
+  content: '';
+  width: 5px; height: 8px;
+  border-right: 2px solid #0d0d0d;
+  border-bottom: 2px solid #0d0d0d;
+  transform: rotate(45deg) translate(-1px,-1px);
+  display: none;
+}
+.tile.on .tick::after { display: block; }
+.r-tick { border-radius: 50%; }
+.r-tick::after {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #0d0d0d;
+  border: none;
+  transform: none;
+}
+.tile-txt {
+  font-size: 13px;
+  color: #333333;
+  line-height: 1.4;
+}
+.tile-txt small {
+  display: block;
+  font-size: 11px;
+  color: #aaaaaa;
+  margin-top: 2px;
+}
+.tile.on .tile-txt { color: #0d0d0d; }
+
+/* BUDGET CARDS */
+.budget-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 10px; }
+.b-card {
+  padding: 20px 14px;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 3px;
+  background: #fafafa;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  user-select: none;
+}
+.b-card:hover { border-color: #b9e7e8; }
+.b-card.on { border-color: #c9a84c; background: #fffdf5; }
+.b-card input { display: none; }
+.b-amt {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  display: block;
+  margin-bottom: 4px;
+}
+.b-card.on .b-amt { color: #c9a84c; }
+.b-tier {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #bbbbbb;
+  font-weight: 600;
+}
+
+/* 3 WORDS */
+.words-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.word-wrap { position: relative; }
+.word-n {
+  position: absolute;
+  left: 13px; top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #b9e7e8;
+  pointer-events: none;
+}
+.word-wrap input { padding-left: 34px; }
+
+/* CALLOUT BOX */
+.callout {
+  background: #0d0d0d;
+  border-left: 3px solid #b9e7e8;
+  padding: 16px 20px;
+  margin: 20px 0;
+  border-radius: 0 3px 3px 0;
+}
+.callout p {
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.7;
+  font-style: italic;
+}
+.callout p strong { color: #b9e7e8; font-style: normal; }
+
+/* NAV BUTTONS */
+.f-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid #f0f0f0;
+}
+.f-nav-mid {
+  font-size: 11px;
+  color: #bbbbbb;
+  letter-spacing: 0.1em;
+}
+.btn {
+  font-family: 'Jost', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 14px 32px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+.btn-back {
+  background: none;
+  border: 1.5px solid #e8e8e8;
+  color: #aaaaaa;
+}
+.btn-back:hover { border-color: #b9e7e8; color: #333333; }
+.btn-next {
+  background: #b9e7e8;
+  color: #0d0d0d;
+}
+.btn-next:hover { background: #0d0d0d; color: #b9e7e8; }
+.btn-submit {
+  background: #c9a84c;
+  color: #0d0d0d;
+}
+.btn-submit:hover { background: #0d0d0d; color: #c9a84c; }
+
+/* SUCCESS */
+#success {
+  display: none;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 72px 32px;
+  text-align: center;
+  animation: rise 0.5s ease;
+}
+.s-icon {
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  background: rgba(185,231,232,0.15);
+  border: 2px solid #b9e7e8;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  margin: 0 auto 28px;
+}
+.s-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: #0d0d0d;
+  margin-bottom: 14px;
+  line-height: 1.2;
+}
+.s-title em { color: #b9e7e8; font-style: normal; }
+.s-body {
+  font-size: 14px;
+  color: #888888;
+  line-height: 1.8;
+  font-weight: 300;
+  margin-bottom: 36px;
+}
+.s-steps {
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  padding: 24px;
+  border-radius: 3px;
+  text-align: left;
+}
+.s-step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+  font-size: 13px;
+  color: #444444;
+}
+.s-step:last-child { border-bottom: none; }
+.s-step-n {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: #b9e7e8;
+  color: #0d0d0d;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* FOOTER */
+footer {
+  background: #0d0d0d;
+  padding: 28px 32px;
+  text-align: center;
+  margin-top: 32px;
+}
+footer p {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.06em;
+  line-height: 1.8;
+}
+footer strong { color: #b9e7e8; }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .header-inner { padding: 36px 20px 32px; }
+  .form-body { padding: 0 20px 60px; }
+  .field.row-2, .field.row-3 { grid-template-columns: 1fr; }
+  .tile-grid.col2, .tile-grid.col3 { grid-template-columns: 1fr; }
+  .words-row { grid-template-columns: 1fr; }
+  .budget-row { grid-template-columns: 1fr 1fr; }
+  .step-nav-inner { padding: 0 16px; }
+  .step-btn span.label { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top-bar"></div>
+  <div class="header-inner">
+    <div class="brand-row">
+      <div class="brand-circle"><span>VS</span></div>
+      <div class="brand-name-text">Planned<span>by</span>VS</div>
+    </div>
+    <h1 class="header-title">Tell us about<br/>your <em>vision.</em></h1>
+    <p class="header-desc">This form is the first step towards an extraordinary event. Please answer honestly and in as much detail as possible — this helps us understand how best to serve you, and whether we are the right fit for each other.</p>
+    <div class="header-pills">
+      <div class="pill">10–15 minutes</div>
+      <div class="pill">8 sections</div>
+      <div class="pill">Strictly confidential</div>
+    </div>
+  </div>
+</header>
+
+<!-- STEP NAV -->
+<nav class="step-nav">
+  <div class="step-nav-inner">
+    <button class="step-btn active" onclick="go(0)"><span class="s-num">1</span><span class="label">About You</span></button>
+    <button class="step-btn" onclick="go(1)"><span class="s-num">2</span><span class="label">Your Event</span></button>
+    <button class="step-btn" onclick="go(2)"><span class="s-num">3</span><span class="label">Guests</span></button>
+    <button class="step-btn" onclick="go(3)"><span class="s-num">4</span><span class="label">Budget</span></button>
+    <button class="step-btn" onclick="go(4)"><span class="s-num">5</span><span class="label">Vision</span></button>
+    <button class="step-btn" onclick="go(5)"><span class="s-num">6</span><span class="label">Logistics</span></button>
+    <button class="step-btn" onclick="go(6)"><span class="s-num">7</span><span class="label">Services</span></button>
+    <button class="step-btn" onclick="go(7)"><span class="s-num">8</span><span class="label">Final</span></button>
+  </div>
+</nav>
+
+<div class="form-body">
+<form id="frm" novalidate>
+
+<!-- ══ SECTION 1: ABOUT YOU ══ -->
+<div class="form-sec active" id="sec0">
+  <div class="sec-head">
+    <div class="sec-tag">Section A</div>
+    <h2 class="sec-title">About You</h2>
+    <p class="sec-desc">Let's start with the basics. We'd love to know who we're talking to.</p>
+  </div>
+
+  <div class="field row-2">
+    <div>
+      <label class="lbl">Full Name <span class="req">*</span></label>
+      <input type="text" id="name" placeholder="e.g. Adaeze Okonkwo"/>
+    </div>
+    <div>
+      <label class="lbl">How should we address you?
+        <span class="note">e.g. Mrs. Adeyemi, Chief Balogun, Dr. Okafor</span>
+      </label>
+      <input type="text" id="addressAs" placeholder="Preferred title or name"/>
+    </div>
+  </div>
+
+  <div class="field row-2">
+    <div>
+      <label class="lbl">WhatsApp Number <span class="req">*</span></label>
+      <input type="tel" id="phone" placeholder="+234 801 000 0000"/>
+    </div>
+    <div>
+      <label class="lbl">Email Address <span class="req">*</span></label>
+      <input type="email" id="email" placeholder="you@email.com"/>
+    </div>
+  </div>
+
+  <div class="field row-2">
+    <div>
+      <label class="lbl">City / State of Residence</label>
+      <input type="text" id="city" placeholder="e.g. Lagos, Abuja, Port Harcourt"/>
+    </div>
+    <div>
+      <label class="lbl">How did you hear about us?</label>
+      <select id="howHeard" onchange="toggleReferral()">
+        <option value="" disabled selected>Please select...</option>
+        <option>Instagram / Facebook</option>
+        <option>Referral from a friend or family member</option>
+        <option>Google Search</option>
+        <option>I attended an event you planned</option>
+        <option>A vendor recommended you</option>
+        <option>Other</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field" id="referralBox" style="display:none">
+    <label class="lbl">Who referred you?
+      <span class="note">We would love to thank them properly</span>
+    </label>
+    <input type="text" id="referralName" placeholder="Their name"/>
+  </div>
+
+  <div class="f-nav">
+    <div></div>
+    <span class="f-nav-mid">Step 1 of 8</span>
+    <button type="button" class="btn btn-next" onclick="next(0)">Continue &rarr;</button>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: YOUR EVENT ══ -->
+<div class="form-sec" id="sec1">
+  <div class="sec-head">
+    <div class="sec-tag">Section B</div>
+    <h2 class="sec-title">Your Event</h2>
+    <p class="sec-desc">Tell us what you are celebrating. Every great event begins with a great story.</p>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Type of event <span class="req">*</span></label>
+    <div class="tile-grid col2">
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">Traditional Wedding<small>Introduction / Engagement</small></span></label>
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">White / Court Wedding</span></label>
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">Combined Wedding<small>Traditional + White</small></span></label>
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">Birthday Celebration<small>50th, 60th, 70th and more</small></span></label>
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">Burial / Funeral Reception</span></label>
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">Naming / Dedication</span></label>
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">Corporate Event / Gala<small>Conference, Awards, Dinner</small></span></label>
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">Anniversary Celebration</span></label>
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">Graduation Party</span></label>
+      <label class="tile"><input type="radio" name="evType"/><span class="tick r-tick"></span><span class="tile-txt">Private Dinner / Intimate Gathering</span></label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Describe your event in your own words
+      <span class="note">What is it for? Who is being celebrated? What is the story behind it?</span>
+    </label>
+    <textarea id="evDesc" rows="4" placeholder="Tell us the story..."></textarea>
+  </div>
+
+  <div class="field row-2">
+    <div>
+      <label class="lbl">Preferred event date</label>
+      <input type="date" id="evDate"/>
+    </div>
+    <div>
+      <label class="lbl">Or general timeframe
+        <span class="note">e.g. December 2025 or Q1 2026</span>
+      </label>
+      <input type="text" id="evTimeframe" placeholder="Approximate timeframe"/>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Preferred day of week</label>
+    <div class="tile-grid col3">
+      <label class="tile"><input type="radio" name="dayPref"/><span class="tick r-tick"></span><span class="tile-txt">Friday</span></label>
+      <label class="tile"><input type="radio" name="dayPref"/><span class="tick r-tick"></span><span class="tile-txt">Saturday</span></label>
+      <label class="tile"><input type="radio" name="dayPref"/><span class="tick r-tick"></span><span class="tile-txt">Sunday</span></label>
+      <label class="tile"><input type="radio" name="dayPref"/><span class="tick r-tick"></span><span class="tile-txt">Weekday<small>Corporate or intimate events</small></span></label>
+      <label class="tile"><input type="radio" name="dayPref"/><span class="tick r-tick"></span><span class="tile-txt">Flexible / No preference</span></label>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p><strong>Note on timing:</strong> Saturday events in peak season (November to January and July to August) book very quickly. We strongly advise beginning the planning process at least 9 to 12 months in advance for large events.</p>
+  </div>
+
+  <div class="f-nav">
+    <button type="button" class="btn btn-back" onclick="prev(1)">&#8592; Back</button>
+    <span class="f-nav-mid">Step 2 of 8</span>
+    <button type="button" class="btn btn-next" onclick="next(1)">Continue &rarr;</button>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: GUESTS ══ -->
+<div class="form-sec" id="sec2">
+  <div class="sec-head">
+    <div class="sec-tag">Section C</div>
+    <h2 class="sec-title">Guest Count &amp; Profile</h2>
+    <p class="sec-desc">Help us understand who will be in the room — and how many of them to expect.</p>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Estimated guest count <span class="req">*</span></label>
+    <div class="tile-grid col2">
+      <label class="tile"><input type="radio" name="gCount"/><span class="tick r-tick"></span><span class="tile-txt">Under 50<small>Intimate gathering</small></span></label>
+      <label class="tile"><input type="radio" name="gCount"/><span class="tick r-tick"></span><span class="tile-txt">51 to 150</span></label>
+      <label class="tile"><input type="radio" name="gCount"/><span class="tick r-tick"></span><span class="tile-txt">151 to 300</span></label>
+      <label class="tile"><input type="radio" name="gCount"/><span class="tick r-tick"></span><span class="tile-txt">301 to 500</span></label>
+      <label class="tile"><input type="radio" name="gCount"/><span class="tick r-tick"></span><span class="tile-txt">501 to 1,000</span></label>
+      <label class="tile"><input type="radio" name="gCount"/><span class="tick r-tick"></span><span class="tile-txt">1,000 and above</span></label>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p><strong>Pro tip:</strong> Most Nigerian families underestimate. If you are thinking 200, we plan for at least 250. An invitation in Nigeria is not a personal document — it is a family document. We always plan ahead.</p>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Guest profile <span class="note">Select all that apply</span></label>
+    <div class="tile-grid col2">
+      <label class="tile"><input type="checkbox" name="gProfile"/><span class="tick"></span><span class="tile-txt">Mostly family (multigenerational)</span></label>
+      <label class="tile"><input type="checkbox" name="gProfile"/><span class="tick"></span><span class="tile-txt">Corporate / Professional crowd</span></label>
+      <label class="tile"><input type="checkbox" name="gProfile"/><span class="tick"></span><span class="tile-txt">Young and social (25 to 40 dominant)</span></label>
+      <label class="tile"><input type="checkbox" name="gProfile"/><span class="tick"></span><span class="tile-txt">Mixed — all ages and backgrounds</span></label>
+      <label class="tile"><input type="checkbox" name="gProfile"/><span class="tick"></span><span class="tile-txt">International guests present</span></label>
+      <label class="tile"><input type="checkbox" name="gProfile"/><span class="tick"></span><span class="tile-txt">VIPs / Public figures / Government officials</span></label>
+    </div>
+  </div>
+
+  <div class="field row-2">
+    <div>
+      <label class="lbl">Will children be present?</label>
+      <select id="children">
+        <option value="" disabled selected>Please select...</option>
+        <option>Yes — a significant number</option>
+        <option>Yes — a few</option>
+        <option>No children expected</option>
+      </select>
+    </div>
+    <div>
+      <label class="lbl">Multiple tribes or religions involved?
+        <span class="note">e.g. Yoruba and Igbo families, Muslim and Christian guests</span>
+      </label>
+      <input type="text" id="tribes" placeholder="Please describe if applicable"/>
+    </div>
+  </div>
+
+  <div class="f-nav">
+    <button type="button" class="btn btn-back" onclick="prev(2)">&#8592; Back</button>
+    <span class="f-nav-mid">Step 3 of 8</span>
+    <button type="button" class="btn btn-next" onclick="next(2)">Continue &rarr;</button>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: BUDGET ══ -->
+<div class="form-sec" id="sec3">
+  <div class="sec-head">
+    <div class="sec-tag">Section D</div>
+    <h2 class="sec-title">Budget</h2>
+    <p class="sec-desc">We understand that discussing money can feel uncomfortable — but transparency here saves everyone time and protects your investment. There are no wrong answers.</p>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Approximate total event budget <span class="req">*</span>
+      <span class="note">Include everything — venue, food, decor, entertainment, photography, etc.</span>
+    </label>
+    <div class="budget-row">
+      <label class="b-card"><input type="radio" name="budget"/><span class="b-amt">Under &#8358;2M</span><span class="b-tier">Starter</span></label>
+      <label class="b-card"><input type="radio" name="budget"/><span class="b-amt">&#8358;2M to &#8358;5M</span><span class="b-tier">Standard</span></label>
+      <label class="b-card"><input type="radio" name="budget"/><span class="b-amt">&#8358;5M to &#8358;10M</span><span class="b-tier">Premium</span></label>
+      <label class="b-card"><input type="radio" name="budget"/><span class="b-amt">&#8358;10M to &#8358;20M</span><span class="b-tier">Luxury</span></label>
+      <label class="b-card"><input type="radio" name="budget"/><span class="b-amt">&#8358;20M to &#8358;50M</span><span class="b-tier">Grand</span></label>
+      <label class="b-card"><input type="radio" name="budget"/><span class="b-amt">Above &#8358;50M</span><span class="b-tier">Ultra Luxury</span></label>
+      <label class="b-card"><input type="radio" name="budget"/><span class="b-amt" style="font-size:12px">I need guidance</span><span class="b-tier">Not sure yet</span></label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Who is funding this event?</label>
+    <div class="tile-grid col2">
+      <label class="tile"><input type="radio" name="funding"/><span class="tick r-tick"></span><span class="tile-txt">Myself alone</span></label>
+      <label class="tile"><input type="radio" name="funding"/><span class="tick r-tick"></span><span class="tile-txt">Myself and my partner or spouse</span></label>
+      <label class="tile"><input type="radio" name="funding"/><span class="tick r-tick"></span><span class="tile-txt">Multiple family members</span></label>
+      <label class="tile"><input type="radio" name="funding"/><span class="tick r-tick"></span><span class="tile-txt">Corporate or company</span></label>
+    </div>
+  </div>
+
+  <div class="field row-2">
+    <div>
+      <label class="lbl">Is your budget:</label>
+      <select id="budgetType">
+        <option value="" disabled selected>Please select...</option>
+        <option>Flexible — quality is the priority</option>
+        <option>Firm — we must stay within it</option>
+        <option>Negotiable depending on what we can achieve</option>
+      </select>
+    </div>
+    <div>
+      <label class="lbl">Have you already spent money toward this event?
+        <span class="note">e.g. venue deposit, aso-ebi fabric</span>
+      </label>
+      <input type="text" id="spentAlready" placeholder="Describe if applicable, or type No"/>
+    </div>
+  </div>
+
+  <div class="f-nav">
+    <button type="button" class="btn btn-back" onclick="prev(3)">&#8592; Back</button>
+    <span class="f-nav-mid">Step 4 of 8</span>
+    <button type="button" class="btn btn-next" onclick="next(3)">Continue &rarr;</button>
+  </div>
+</div>
+
+<!-- ══ SECTION 5: VISION ══ -->
+<div class="form-sec" id="sec4">
+  <div class="sec-head">
+    <div class="sec-tag">Section E</div>
+    <h2 class="sec-title">Vision &amp; Style</h2>
+    <p class="sec-desc">Now the exciting part. Let us into your imagination.</p>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Describe your dream event in three words</label>
+    <div class="words-row">
+      <div class="word-wrap"><span class="word-n">1</span><input type="text" id="w1" placeholder="e.g. Elegant"/></div>
+      <div class="word-wrap"><span class="word-n">2</span><input type="text" id="w2" placeholder="e.g. Vibrant"/></div>
+      <div class="word-wrap"><span class="word-n">3</span><input type="text" id="w3" placeholder="e.g. Unforgettable"/></div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Overall aesthetic <span class="note">Select all that apply</span></label>
+    <div class="tile-grid col2">
+      <label class="tile"><input type="checkbox" name="aesth"/><span class="tick"></span><span class="tile-txt">Elegant and Classic<small>Gold, ivory, timeless</small></span></label>
+      <label class="tile"><input type="checkbox" name="aesth"/><span class="tick"></span><span class="tile-txt">Bold and Colourful<small>Vibrant African prints, statement colours</small></span></label>
+      <label class="tile"><input type="checkbox" name="aesth"/><span class="tick"></span><span class="tile-txt">Modern and Minimalist<small>Clean lines, neutral tones</small></span></label>
+      <label class="tile"><input type="checkbox" name="aesth"/><span class="tick"></span><span class="tile-txt">Glamorous and Over-the-top<small>Maximalist luxury</small></span></label>
+      <label class="tile"><input type="checkbox" name="aesth"/><span class="tick"></span><span class="tile-txt">Garden / Outdoor / Natural</span></label>
+      <label class="tile"><input type="checkbox" name="aesth"/><span class="tick"></span><span class="tile-txt">Royal and Traditional<small>Aso-oke, beads, cultural regalia</small></span></label>
+      <label class="tile"><input type="checkbox" name="aesth"/><span class="tick"></span><span class="tile-txt">Contemporary Fusion<small>Modern with cultural touches</small></span></label>
+      <label class="tile"><input type="checkbox" name="aesth"/><span class="tick"></span><span class="tile-txt">Guide me — I do not know yet</span></label>
+    </div>
+  </div>
+
+  <div class="field row-2">
+    <div>
+      <label class="lbl">Do you have a colour palette in mind?</label>
+      <input type="text" id="colours" placeholder="e.g. Dusty rose and gold, All white, Black and emerald"/>
+    </div>
+    <div>
+      <label class="lbl">Do you have a theme in mind?</label>
+      <input type="text" id="theme" placeholder="e.g. Arabian Nights, Garden Party, Afro-Futurism"/>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Have you saved any inspiration images?</label>
+    <div class="tile-grid col3">
+      <label class="tile"><input type="radio" name="inspo"/><span class="tick r-tick"></span><span class="tile-txt">Yes — will share at consultation</span></label>
+      <label class="tile"><input type="radio" name="inspo"/><span class="tick r-tick"></span><span class="tile-txt">Ideas in my head only</span></label>
+      <label class="tile"><input type="radio" name="inspo"/><span class="tick r-tick"></span><span class="tile-txt">Starting completely fresh</span></label>
+    </div>
+  </div>
+
+  <div class="f-nav">
+    <button type="button" class="btn btn-back" onclick="prev(4)">&#8592; Back</button>
+    <span class="f-nav-mid">Step 5 of 8</span>
+    <button type="button" class="btn btn-next" onclick="next(4)">Continue &rarr;</button>
+  </div>
+</div>
+
+<!-- ══ SECTION 6: LOGISTICS ══ -->
+<div class="form-sec" id="sec5">
+  <div class="sec-head">
+    <div class="sec-tag">Section F</div>
+    <h2 class="sec-title">Logistics &amp; Venue</h2>
+    <p class="sec-desc">Help us understand the logistics so we can start thinking about what is possible.</p>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Do you already have a venue?</label>
+    <div class="tile-grid col3">
+      <label class="tile"><input type="radio" name="venueStatus"/><span class="tick r-tick"></span><span class="tile-txt">Yes — fully booked</span></label>
+      <label class="tile"><input type="radio" name="venueStatus"/><span class="tick r-tick"></span><span class="tile-txt">Considering one, not yet booked</span></label>
+      <label class="tile"><input type="radio" name="venueStatus"/><span class="tick r-tick"></span><span class="tile-txt">No — I need help finding one</span></label>
+    </div>
+  </div>
+
+  <div class="field row-2">
+    <div>
+      <label class="lbl">Venue name (if applicable)</label>
+      <input type="text" id="venueName" placeholder="e.g. Civic Centre, Eko Hotel"/>
+    </div>
+    <div>
+      <label class="lbl">Event city or location</label>
+      <select id="evCity">
+        <option value="" disabled selected>Select city...</option>
+        <option>Lagos</option>
+        <option>Abuja</option>
+        <option>Port Harcourt</option>
+        <option>Ibadan</option>
+        <option>Enugu</option>
+        <option>Kano</option>
+        <option>Warri</option>
+        <option>Another Nigerian city</option>
+        <option>Destination event outside Nigeria</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Venue type preference <span class="note">Select all that apply</span></label>
+    <div class="tile-grid col2">
+      <label class="tile"><input type="checkbox" name="venueType"/><span class="tick"></span><span class="tile-txt">Event centre or Banquet hall</span></label>
+      <label class="tile"><input type="checkbox" name="venueType"/><span class="tick"></span><span class="tile-txt">Hotel ballroom</span></label>
+      <label class="tile"><input type="checkbox" name="venueType"/><span class="tick"></span><span class="tile-txt">Open-air or Garden venue</span></label>
+      <label class="tile"><input type="checkbox" name="venueType"/><span class="tick"></span><span class="tile-txt">Private estate or compound</span></label>
+      <label class="tile"><input type="checkbox" name="venueType"/><span class="tick"></span><span class="tile-txt">Beach or Waterfront</span></label>
+      <label class="tile"><input type="checkbox" name="venueType"/><span class="tick"></span><span class="tile-txt">Open to suggestions</span></label>
+    </div>
+  </div>
+
+  <div class="f-nav">
+    <button type="button" class="btn btn-back" onclick="prev(5)">&#8592; Back</button>
+    <span class="f-nav-mid">Step 6 of 8</span>
+    <button type="button" class="btn btn-next" onclick="next(5)">Continue &rarr;</button>
+  </div>
+</div>
+
+<!-- ══ SECTION 7: SERVICES ══ -->
+<div class="form-sec" id="sec6">
+  <div class="sec-head">
+    <div class="sec-tag">Section G</div>
+    <h2 class="sec-title">Services &amp; Scope</h2>
+    <p class="sec-desc">Help us understand how much support you are looking for.</p>
+  </div>
+
+  <div class="field">
+    <label class="lbl">What level of planning support are you looking for? <span class="req">*</span></label>
+    <div class="tile-grid col1">
+      <label class="tile"><input type="radio" name="support"/><span class="tick r-tick"></span><span class="tile-txt"><strong>Full Planning</strong> — Handle everything from start to finish. I want to show up and enjoy my event.<small>Best for clients who want a complete, end-to-end luxury experience</small></span></label>
+      <label class="tile"><input type="radio" name="support"/><span class="tick r-tick"></span><span class="tile-txt"><strong>Partial / Month-Of Coordination</strong> — I have started planning but need help to pull it together.<small>Best for clients who need a professional to take over and execute</small></span></label>
+      <label class="tile"><input type="radio" name="support"/><span class="tick r-tick"></span><span class="tile-txt"><strong>Day-Of Coordination</strong> — Everything is planned. I just need someone to execute it on the day.<small>Best for clients who have planned everything themselves</small></span></label>
+      <label class="tile"><input type="radio" name="support"/><span class="tick r-tick"></span><span class="tile-txt"><strong>Consultation Only</strong> — I want your expertise and guidance; I will manage execution myself.</span></label>
+      <label class="tile"><input type="radio" name="support"/><span class="tick r-tick"></span><span class="tile-txt"><strong>Not sure yet</strong> — Please advise me based on my situation.</span></label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Which services interest you most? <span class="note">Select all that apply</span></label>
+    <div class="tile-grid col2">
+      <label class="tile"><input type="checkbox" name="svc"/><span class="tick"></span><span class="tile-txt">Concept Design and Mood Board</span></label>
+      <label class="tile"><input type="checkbox" name="svc"/><span class="tick"></span><span class="tile-txt">Venue Sourcing and Booking</span></label>
+      <label class="tile"><input type="checkbox" name="svc"/><span class="tick"></span><span class="tile-txt">Vendor Management</span></label>
+      <label class="tile"><input type="checkbox" name="svc"/><span class="tick"></span><span class="tile-txt">Aso-Ebi Coordination</span></label>
+      <label class="tile"><input type="checkbox" name="svc"/><span class="tick"></span><span class="tile-txt">Budget Management and Tracking</span></label>
+      <label class="tile"><input type="checkbox" name="svc"/><span class="tick"></span><span class="tile-txt">Guest and RSVP Management</span></label>
+      <label class="tile"><input type="checkbox" name="svc"/><span class="tick"></span><span class="tile-txt">Event Day Coordination and Staffing</span></label>
+      <label class="tile"><input type="checkbox" name="svc"/><span class="tick"></span><span class="tile-txt">VIP and Protocol Management</span></label>
+    </div>
+  </div>
+
+  <div class="f-nav">
+    <button type="button" class="btn btn-back" onclick="prev(6)">&#8592; Back</button>
+    <span class="f-nav-mid">Step 7 of 8</span>
+    <button type="button" class="btn btn-next" onclick="next(6)">Continue &rarr;</button>
+  </div>
+</div>
+
+<!-- ══ SECTION 8: FINAL ══ -->
+<div class="form-sec" id="sec7">
+  <div class="sec-head">
+    <div class="sec-tag">Section H</div>
+    <h2 class="sec-title">The Important Ones</h2>
+    <p class="sec-desc">These last few questions are where the real magic begins. Please be as honest as you can — your answers shape everything we do for you.</p>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Have you worked with an event planner before?</label>
+    <div class="tile-grid col3" id="prevGrid">
+      <label class="tile"><input type="radio" name="prevPlanner" value="no"/><span class="tick r-tick"></span><span class="tile-txt">No — this is my first time</span></label>
+      <label class="tile"><input type="radio" name="prevPlanner" value="great"/><span class="tick r-tick"></span><span class="tile-txt">Yes — it was a great experience</span></label>
+      <label class="tile"><input type="radio" name="prevPlanner" value="bad"/><span class="tick r-tick"></span><span class="tile-txt">Yes — it was not a great experience</span></label>
+    </div>
+  </div>
+
+  <div class="field" id="badExpBox" style="display:none">
+    <label class="lbl">What went wrong?
+      <span class="note">This helps us serve you better and avoid repeating what hurt</span>
+    </label>
+    <textarea id="badExp" rows="3" placeholder="Please share what happened..."></textarea>
+  </div>
+
+  <div class="field">
+    <label class="lbl">What is your biggest fear or concern about this event?
+      <span class="note">Be honest — this is where we begin building trust. Your answer stays between us.</span>
+    </label>
+    <textarea id="fear" rows="4" placeholder="e.g. The caterer running out of food, the day feeling chaotic, conflicting family opinions..."></textarea>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Complete this sentence:
+      <span class="note">"My event will have been a success if..."</span>
+    </label>
+    <textarea id="success" rows="3" placeholder="...every guest felt celebrated and I did not worry about a single thing on the day."></textarea>
+  </div>
+
+  <div class="field">
+    <label class="lbl">Anything else you want us to know before we meet?</label>
+    <textarea id="extra" rows="3" placeholder="Family dynamics, special considerations, ideas you are excited about — anything at all..."></textarea>
+  </div>
+
+  <div class="callout">
+    <p>By submitting this form, you confirm that all information provided is accurate to the best of your knowledge. This questionnaire does not constitute a booking or contractual agreement.</p>
+  </div>
+
+  <div class="f-nav">
+    <button type="button" class="btn btn-back" onclick="prev(7)">&#8592; Back</button>
+    <span class="f-nav-mid">Step 8 of 8</span>
+    <button type="button" class="btn btn-submit" onclick="submit()">Submit My Form &#10022;</button>
+  </div>
+</div>
+
+</form>
+
+<!-- SUCCESS -->
+<div id="success">
+  <div class="s-icon">&#10022;</div>
+  <h2 class="s-title">Thank you, <em id="sName">beautiful</em>.</h2>
+  <p class="s-body">We have received your Discovery Form and we are already thinking about your event. Our team will review your responses within <strong>48 hours</strong> and reach out to schedule your private consultation.</p>
+  <div class="s-steps">
+    <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#b9e7e8;font-weight:600;margin-bottom:12px;">What happens next</div>
+    <div class="s-step"><div class="s-step-n">1</div>We review your form and check availability for your date</div>
+    <div class="s-step"><div class="s-step-n">2</div>We reach out within 48 hours to schedule your consultation</div>
+    <div class="s-step"><div class="s-step-n">3</div>Private consultation — in person or via video call</div>
+    <div class="s-step"><div class="s-step-n">4</div>Contract signed and planning begins</div>
+  </div>
+  <p style="margin-top:28px;font-size:13px;color:#aaaaaa;">Questions in the meantime? Reach us on Instagram <strong style="color:#b9e7e8;">@PlannedbyVS</strong></p>
+</div>
+
+</div>
+
+<footer>
+  <p><strong>Planned by VS</strong></p>
+  <p>Creating extraordinary events with intention, elegance and care</p>
+</footer>
+
+<script>
+var cur = 0;
+
+// Tile click handler
+document.querySelectorAll('.tile').forEach(function(tile) {
+  tile.addEventListener('click', function() {
+    var inp = this.querySelector('input');
+    if (inp.type === 'radio') {
+      var nm = inp.name;
+      document.querySelectorAll('input[name="' + nm + '"]').forEach(function(r) {
+        r.closest('.tile').classList.remove('on');
+      });
+      this.classList.add('on');
+      inp.checked = true;
+    } else {
+      this.classList.toggle('on');
+      inp.checked = this.classList.contains('on');
+    }
+  });
+});
+
+// Budget card click
+document.querySelectorAll('.b-card').forEach(function(card) {
+  card.addEventListener('click', function() {
+    document.querySelectorAll('.b-card').forEach(function(c) { c.classList.remove('on'); });
+    this.classList.add('on');
+    this.querySelector('input').checked = true;
+  });
+});
+
+// Referral toggle
+function toggleReferral() {
+  var v = document.getElementById('howHeard').value;
+  document.getElementById('referralBox').style.display =
+    v === 'Referral from a friend or family member' ? 'block' : 'none';
+}
+
+// Previous planner toggle
+document.querySelectorAll('input[name="prevPlanner"]').forEach(function(r) {
+  r.addEventListener('change', function() {
+    document.getElementById('badExpBox').style.display =
+      this.value === 'bad' ? 'block' : 'none';
+  });
+});
+
+function go(n) {
+  document.getElementById('sec' + cur).classList.remove('active');
+  cur = n;
+  document.getElementById('sec' + cur).classList.add('active');
+  updateNav();
+  var nav = document.querySelector('.step-nav');
+  window.scrollTo({ top: nav.offsetTop - 8, behavior: 'smooth' });
+}
+
+function next(from) { if (from < 7) go(from + 1); }
+function prev(from) { if (from > 0) go(from - 1); }
+
+function updateNav() {
+  document.querySelectorAll('.step-btn').forEach(function(btn, i) {
+    btn.classList.remove('active', 'done');
+    if (i === cur) btn.classList.add('active');
+    else if (i < cur) btn.classList.add('done');
+  });
+  document.getElementById('prog').style.width = (cur / 7 * 100) + '%';
+}
+
+function submit() {
+  var name = document.getElementById('name').value.trim();
+  var email = document.getElementById('email').value.trim();
+  var phone = document.getElementById('phone').value.trim();
+  if (!name || !email || !phone) {
+    alert('Please complete your name, email and phone number in Section A before submitting.');
+    go(0);
+    return;
+  }
+  document.getElementById('frm').style.display = 'none';
+  document.querySelector('.step-nav').style.display = 'none';
+  var sc = document.getElementById('success');
+  sc.style.display = 'block';
+  document.getElementById('sName').textContent = name.split(' ')[0];
+  document.getElementById('prog').style.width = '100%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+updateNav();
+</script>
+</body>
+</html>
